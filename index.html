@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descubra seu Ikigai</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --love:   #C8432A;
+    --good:   #4B42A8;
+    --world:  #0D6B52;
+    --paid:   #A86A10;
+    --love-bg:  #FDF0ED;
+    --good-bg:  #EFEEFC;
+    --world-bg: #E8F5F0;
+    --paid-bg:  #FDF3E3;
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --text: #1A1A18;
+    --muted: #6B6B68;
+    --border: rgba(0,0,0,0.09);
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2.5rem 1rem 3rem;
+  }
+
+  .wrap { max-width: 600px; margin: 0 auto; }
+
+  /* Header intro */
+  .intro { text-align: center; margin-bottom: 2.5rem; }
+  .intro-kanji { font-size: 28px; letter-spacing: .1em; color: var(--muted); opacity: .4; margin-bottom: .5rem; }
+  .intro-title { font-family: 'DM Serif Display', serif; font-size: 30px; margin-bottom: .5rem; }
+  .intro-sub { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 400px; margin: 0 auto; }
+
+  /* Progress */
+  .progress { display: flex; align-items: flex-start; margin-bottom: 2rem; }
+  .prog-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 56px; }
+  .prog-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    transition: all .3s;
+  }
+  .prog-dot.done { color: #fff; border-color: transparent; }
+  .prog-label { font-size: 9px; color: var(--muted); text-align: center; line-height: 1.3; max-width: 54px; }
+  .prog-label.active { color: var(--text); font-weight: 500; }
+  .prog-line { flex: 1; height: 1px; background: var(--border); margin: 16px 4px 0; transition: background .3s; }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .step-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1.25rem; }
+  .step-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 20px;
+  }
+  .step-meta { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 3px; }
+  .step-title { font-family: 'DM Serif Display', serif; font-size: 22px; line-height: 1.2; }
+
+  .step-hint {
+    font-size: 13px; color: var(--muted); line-height: 1.65;
+    margin-bottom: 1.5rem; padding-left: 58px;
+  }
+
+  .field-label {
+    font-size: 10px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .07em;
+    margin-bottom: 8px;
+  }
+
+  textarea {
+    width: 100%; resize: vertical;
+    font-size: 14px; line-height: 1.65;
+    padding: 14px 16px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color .2s;
+    min-height: 130px;
+  }
+  textarea:focus { border-color: #bbb; }
+  textarea::placeholder { color: #bbb; }
+
+  .char-hint {
+    font-size: 11px; color: var(--muted); opacity: .6;
+    margin-top: 6px;
+  }
+
+  /* Nav */
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .btn-back {
+    padding: 10px 22px; font-size: 13px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    font-family: 'DM Sans', sans-serif; transition: border-color .2s;
+  }
+  .btn-back:hover { border-color: #aaa; color: var(--text); }
+  .btn-next {
+    padding: 11px 30px; font-size: 14px; font-weight: 500;
+    border-radius: 10px; cursor: pointer; border: none; color: #fff;
+    font-family: 'DM Sans', sans-serif; transition: opacity .2s;
+  }
+  .btn-next:hover { opacity: .85; }
+  .btn-next:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Loading */
+  .loading { text-align: center; padding: 5rem 1rem; }
+  .spinner {
+    display: inline-block; width: 48px; height: 48px;
+    border: 2px solid var(--border); border-top-color: var(--good);
+    border-radius: 50%; animation: spin 1s linear infinite;
+    margin-bottom: 1.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-title { font-size: 16px; color: var(--text); margin-bottom: 6px; }
+  .loading-sub { font-size: 13px; color: var(--muted); }
+
+  /* Error */
+  .error-box { text-align: center; padding: 3rem 1rem; }
+  .error-box h3 { font-family: 'DM Serif Display', serif; font-size: 24px; margin-bottom: .5rem; }
+  .error-box p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+  .btn-retry { padding: 10px 24px; font-size: 13px; border-radius: 10px; cursor: pointer; border: none; background: var(--good); color: #fff; font-family: 'DM Sans', sans-serif; margin-right: 8px; }
+  .btn-restart { padding: 10px 24px; font-size: 13px; border-radius: 10px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+
+  /* Result */
+  .result-header { text-align: center; padding: 1.5rem 0 2rem; }
+  .result-eyebrow { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 10px; }
+  .result-statement { font-family: 'DM Serif Display', serif; font-size: 24px; line-height: 1.4; color: var(--text); }
+
+  .diagram-wrap { display: flex; justify-content: center; margin-bottom: 1.75rem; }
+
+  .insight-card {
+    border: 1px solid rgba(75,66,168,.22);
+    border-radius: var(--radius); padding: 1.4rem 1.6rem;
+    background: #F6F5FD; margin-bottom: 1rem;
+  }
+  .insight-text { font-size: 14px; line-height: 1.75; color: var(--text); }
+
+  .quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .quad-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.2rem; background: var(--surface); }
+  .quad-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .quad-text { font-size: 13px; line-height: 1.55; color: var(--text); }
+
+  .steps-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem 1.6rem; background: var(--surface); margin-bottom: 1rem; }
+  .steps-eyebrow { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 14px; }
+  .step-row { display: flex; gap: 12px; }
+  .step-row + .step-row { margin-top: 12px; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--good-bg); color: var(--good);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500; flex-shrink: 0; margin-top: 1px;
+  }
+  .step-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+
+  .result-nav { display: flex; justify-content: center; gap: 8px; padding: .75rem 0 1.5rem; flex-wrap: wrap; }
+  .btn-copy, .btn-redo {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 20px; font-size: 13px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    font-family: 'DM Sans', sans-serif; transition: all .2s;
+  }
+  .btn-copy:hover, .btn-redo:hover { border-color: #aaa; color: var(--text); }
+  .btn-copy svg, .btn-redo svg { width: 14px; height: 14px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+var STEPS = [
+  {
+    key: 'love',
+    label: 'O que você ama',
+    icon: '❤',
+    color: 'var(--love)',
+    bg: 'var(--love-bg)',
+    question: 'O que você ama fazer?',
+    hint: 'Atividades, temas e experiências que te dão prazer genuíno — com ou sem recompensa.',
+    placeholder: 'Ex: criar produtos digitais, tocar guitarra, resolver problemas complexos, aprender sobre astronomia...\n\nEscreva tudo que vier à mente, um por linha.'
+  },
+  {
+    key: 'good',
+    label: 'No que é bom',
+    icon: '⭐',
+    color: 'var(--good)',
+    bg: 'var(--good-bg)',
+    question: 'No que você é bom?',
+    hint: 'Habilidades, talentos e competências que você domina com profundidade — desenvolvidas com tempo e prática.',
+    placeholder: 'Ex: programação em Python, liderança de equipes, fotografia, análise de dados, comunicação...\n\nSeja honesto e generoso consigo mesmo.'
+  },
+  {
+    key: 'world',
+    label: 'O que o mundo precisa',
+    icon: '🌍',
+    color: 'var(--world)',
+    bg: 'var(--world-bg)',
+    question: 'O que o mundo precisa?',
+    hint: 'Problemas reais, lacunas e necessidades que você enxerga ao seu redor — e que você tem posição para resolver.',
+    placeholder: 'Ex: educação acessível, saúde mental, sustentabilidade, ferramentas para pequenos negócios...\n\nPense no que faz falta no seu setor ou comunidade.'
+  },
+  {
+    key: 'paid',
+    label: 'Pelo que pode ser pago',
+    icon: '💰',
+    color: 'var(--paid)',
+    bg: 'var(--paid-bg)',
+    question: 'Pelo que você pode ser pago?',
+    hint: 'Serviços, produtos, conhecimentos ou entregas que o mercado valoriza e está disposto a remunerar.',
+    placeholder: 'Ex: consultoria de marketing, design de interiores, aulas de inglês, desenvolvimento de software...\n\nInclua tanto o que já faz quanto o que poderia fazer.'
+  }
+];
+
+var step = 0;
+var answers = { love: '', good: '', world: '', paid: '' };
+var app = document.getElementById('app');
+var pendingAnswers = null;
+
+function copyTextFallback(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;font-size:16px;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function mkProgress(i) {
+  var h = '<div class="progress">';
+  for (var j = 0; j < STEPS.length; j++) {
+    var s = STEPS[j];
+    var done = j < i, active = j === i;
+    var dotStyle = done
+      ? 'background:' + s.color + ';border-color:transparent;color:#fff;'
+      : active
+        ? 'border-color:' + s.color + ';color:' + s.color + ';'
+        : '';
+    var ico = done ? '✓' : s.icon;
+    h += '<div class="prog-item">';
+    h += '<div class="prog-dot' + (done ? ' done' : '') + '" style="' + dotStyle + '">' + ico + '</div>';
+    h += '<span class="prog-label' + (active ? ' active' : '') + '">' + s.label + '</span>';
+    h += '</div>';
+    if (j < STEPS.length - 1) {
+      var lineStyle = done ? 'background:' + s.color + ';' : '';
+      h += '<div class="prog-line" style="' + lineStyle + '"></div>';
+    }
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderStep(i) {
+  step = i;
+  var s = STEPS[i];
+  var isEmpty = !(answers[s.key] && answers[s.key].trim());
+  var back = i > 0
+    ? '<button type="button" class="btn-back" onclick="goTo(' + (i - 1) + ')">← Voltar</button>'
+    : '<div></div>';
+  var isLast = i === STEPS.length - 1;
+  var nextLbl = isLast ? 'Descobrir meu Ikigai ✦' : 'Próximo →';
+  var nextAct = isLast ? 'finalize()' : 'goTo(' + (i + 1) + ')';
+
+  app.innerHTML =
+    mkProgress(i) +
+    '<div class="card">' +
+      '<div class="step-header">' +
+        '<div class="step-icon" style="background:' + s.bg + ';">' + s.icon + '</div>' +
+        '<div>' +
+          '<div class="step-meta">Etapa ' + (i + 1) + ' de 4</div>' +
+          '<div class="step-title">' + s.question + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="step-hint">' + s.hint + '</p>' +
+      '<div class="field-label">Suas respostas</div>' +
+      '<textarea id="ta" placeholder="' + s.placeholder + '" oninput="saveAnswer(\'' + s.key + '\',this.value)">' + (answers[s.key] || '') + '</textarea>' +
+      '<div class="char-hint">Um item por linha. Sem limites — escreva tudo que vier à mente.</div>' +
+    '</div>' +
+    '<div class="nav">' +
+      back +
+      '<button type="button" class="btn-next" id="btn-next" style="background:' + s.color + ';" onclick="' + nextAct + '">' + nextLbl + '</button>' +
+    '</div>';
+
+  var ta = document.getElementById('ta');
+  if (ta) ta.focus();
+}
+
+function saveAnswer(key, val) {
+  answers[key] = val;
+}
+
+function goTo(i) {
+  renderStep(i);
+}
+
+function finalize() {
+  pendingAnswers = {
+    love: answers.love,
+    good: answers.good,
+    world: answers.world,
+    paid: answers.paid
+  };
+
+  app.innerHTML =
+    '<div class="loading">' +
+      '<div class="spinner"></div>' +
+      '<div class="loading-title">Analisando as quatro dimensões...</div>' +
+      '<div class="loading-sub">Encontrando seu ponto de convergência</div>' +
+    '</div>';
+
+  var d = pendingAnswers;
+  var prompt =
+    'Você é um especialista em Ikigai e autoconhecimento. ' +
+    'Analise as respostas abaixo e retorne SOMENTE JSON puro — sem backticks, sem markdown, sem texto antes ou depois.\n\n' +
+    'O QUE A PESSOA AMA:\n' + (d.love.trim() || 'não informado') + '\n\n' +
+    'NO QUE É BOA:\n' + (d.good.trim() || 'não informado') + '\n\n' +
+    'O QUE O MUNDO PRECISA:\n' + (d.world.trim() || 'não informado') + '\n\n' +
+    'PELO QUE PODE SER PAGA:\n' + (d.paid.trim() || 'não informado') + '\n\n' +
+    'Retorne exatamente neste formato:\n' +
+    '{"ikigai":"frase central poderosa em até 15 palavras","passion":"paixão: interseção de amor + habilidade, 1-2 frases concretas","profession":"profissão: interseção de habilidade + remuneração, 1-2 frases concretas","mission":"missão: interseção de amor + mundo, 1-2 frases concretas","vocation":"vocação: interseção de mundo + remuneração, 1-2 frases concretas","insight":"reflexão profunda e personalizada sobre o Ikigai desta pessoa, 2-3 frases impactantes","next_steps":["primeira ação concreta e específica","segunda ação concreta e específica","terceira ação concreta e específica"]}';
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  })
+  .then(function(res) {
+    return res.json().then(function(json) {
+      if (!res.ok) {
+        var msg = (json.error && json.error.message) ? json.error.message : ('Erro HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      return json;
+    });
+  })
+  .then(function(json) {
+    if (!json.content || !json.content.length) throw new Error('Resposta vazia da API.');
+    var raw = '';
+    for (var i = 0; i < json.content.length; i++) {
+      if (json.content[i].text) raw += json.content[i].text;
+    }
+    var match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Formato inesperado. Tente novamente.');
+    var result = JSON.parse(match[0]);
+    renderResult(result);
+  })
+  .catch(function(err) {
+    app.innerHTML =
+      '<div class="error-box">' +
+        '<h3>Não foi possível gerar</h3>' +
+        '<p>' + (err.message || 'Erro desconhecido. Verifique sua conexão e tente novamente.') + '</p>' +
+        '<button class="btn-retry" onclick="finalize()">Tentar novamente</button>' +
+        '<button class="btn-restart" onclick="goTo(0)">Recomeçar</button>' +
+      '</div>';
+  });
+}
+
+function renderResult(r) {
+  var svg =
+    '<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" width="290" height="290">' +
+      '<circle cx="155" cy="155" r="110" fill="#C8432A" fill-opacity=".11" stroke="#C8432A" stroke-width="1.5" stroke-opacity=".4"/>' +
+      '<circle cx="245" cy="155" r="110" fill="#4B42A8" fill-opacity=".11" stroke="#4B42A8" stroke-width="1.5" stroke-opacity=".4"/>' +
+      '<circle cx="155" cy="245" r="110" fill="#0D6B52" fill-opacity=".11" stroke="#0D6B52" stroke-width="1.5" stroke-opacity=".4"/>' +
+      '<circle cx="245" cy="245" r="110" fill="#A86A10" fill-opacity=".11" stroke="#A86A10" stroke-width="1.5" stroke-opacity=".4"/>' +
+      '<text x="78" y="83" text-anchor="middle" font-size="10" fill="#C8432A" font-weight="600" font-family="DM Sans,sans-serif">O que você</text>' +
+      '<text x="78" y="96" text-anchor="middle" font-size="10" fill="#C8432A" font-weight="600" font-family="DM Sans,sans-serif">ama</text>' +
+      '<text x="322" y="83" text-anchor="middle" font-size="10" fill="#4B42A8" font-weight="600" font-family="DM Sans,sans-serif">No que você</text>' +
+      '<text x="322" y="96" text-anchor="middle" font-size="10" fill="#4B42A8" font-weight="600" font-family="DM Sans,sans-serif">é bom</text>' +
+      '<text x="78" y="318" text-anchor="middle" font-size="10" fill="#0D6B52" font-weight="600" font-family="DM Sans,sans-serif">O que o mundo</text>' +
+      '<text x="78" y="331" text-anchor="middle" font-size="10" fill="#0D6B52" font-weight="600" font-family="DM Sans,sans-serif">precisa</text>' +
+      '<text x="322" y="318" text-anchor="middle" font-size="10" fill="#A86A10" font-weight="600" font-family="DM Sans,sans-serif">Pelo que pode</text>' +
+      '<text x="322" y="331" text-anchor="middle" font-size="10" fill="#A86A10" font-weight="600" font-family="DM Sans,sans-serif">ser pago</text>' +
+      '<text x="200" y="111" text-anchor="middle" font-size="9" fill="#999" font-family="DM Sans,sans-serif">Paixão</text>' +
+      '<text x="200" y="294" text-anchor="middle" font-size="9" fill="#999" font-family="DM Sans,sans-serif">Vocação</text>' +
+      '<text x="106" y="204" text-anchor="middle" font-size="9" fill="#999" font-family="DM Sans,sans-serif">Missão</text>' +
+      '<text x="294" y="204" text-anchor="middle" font-size="9" fill="#999" font-family="DM Sans,sans-serif">Profissão</text>' +
+      '<circle cx="200" cy="200" r="34" fill="#FAF9F6" stroke="#ddd" stroke-width="1"/>' +
+      '<text x="200" y="197" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1A1A18" font-family="DM Sans,sans-serif">IKIGAI</text>' +
+      '<text x="200" y="209" text-anchor="middle" font-size="8" fill="#bbb" font-family="DM Sans,sans-serif">生き甲斐</text>' +
+    '</svg>';
+
+  var ns = Array.isArray(r.next_steps) ? r.next_steps : [];
+  var stepsHtml = '';
+  for (var i = 0; i < ns.length; i++) {
+    stepsHtml += '<div class="step-row"><div class="step-num">' + (i + 1) + '</div><div class="step-text">' + ns[i] + '</div></div>';
+  }
+
+  var copyContent =
+    'MEU IKIGAI\n' + (r.ikigai || '') + '\n\n' +
+    'PAIXÃO (amo + sou bom)\n' + (r.passion || '') + '\n\n' +
+    'PROFISSÃO (sou bom + pago)\n' + (r.profession || '') + '\n\n' +
+    'MISSÃO (amo + mundo precisa)\n' + (r.mission || '') + '\n\n' +
+    'VOCAÇÃO (mundo precisa + pago)\n' + (r.vocation || '') + '\n\n' +
+    'INSIGHT\n' + (r.insight || '') + '\n\n' +
+    'PRÓXIMOS PASSOS\n' + ns.map(function(s, i) { return (i + 1) + '. ' + s; }).join('\n');
+
+  window._copyContent = copyContent;
+
+  app.innerHTML =
+    '<div class="result-header">' +
+      '<div class="result-eyebrow">Seu Ikigai</div>' +
+      '<div class="result-statement">' + (r.ikigai || '—') + '</div>' +
+    '</div>' +
+    '<div class="diagram-wrap">' + svg + '</div>' +
+    '<div class="insight-card"><p class="insight-text">' + (r.insight || '—') + '</p></div>' +
+    '<div class="quad-grid">' +
+      '<div class="quad-card"><div class="quad-label" style="color:var(--love)">Paixão</div><div class="quad-text">' + (r.passion || '—') + '</div></div>' +
+      '<div class="quad-card"><div class="quad-label" style="color:var(--good)">Profissão</div><div class="quad-text">' + (r.profession || '—') + '</div></div>' +
+      '<div class="quad-card"><div class="quad-label" style="color:var(--world)">Missão</div><div class="quad-text">' + (r.mission || '—') + '</div></div>' +
+      '<div class="quad-card"><div class="quad-label" style="color:var(--paid)">Vocação</div><div class="quad-text">' + (r.vocation || '—') + '</div></div>' +
+    '</div>' +
+    '<div class="steps-card">' +
+      '<div class="steps-eyebrow">Próximos passos</div>' +
+      stepsHtml +
+    '</div>' +
+    '<div class="result-nav">' +
+      '<button type="button" class="btn-copy" id="cpbtn" onclick="doCopy()">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+        'Copiar resultado' +
+      '</button>' +
+      '<button type="button" class="btn-redo" onclick="restart()">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>' +
+        'Recomeçar' +
+      '</button>' +
+    '</div>';
+}
+
+window.doCopy = function() {
+  var ok = copyTextFallback(window._copyContent || '');
+  var btn = document.getElementById('cpbtn');
+  if (!btn) return;
+  if (ok) {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg> Copiado!';
+    btn.style.color = 'var(--world)';
+    btn.style.borderColor = 'var(--world)';
+  } else {
+    btn.textContent = 'Não foi possível copiar';
+  }
+  setTimeout(function() {
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar resultado';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }
+  }, 2500);
+};
+
+function restart() {
+  answers = { love: '', good: '', world: '', paid: '' };
+  renderStep(0);
+}
+
+window.saveAnswer = saveAnswer;
+window.goTo = goTo;
+window.finalize = finalize;
+window.restart = restart;
+
+renderStep(0);
+</script>
+</body>
+</html>
